@@ -45,3 +45,6 @@ next-env.d.ts
 
 # database backups
 /backups/
+
+# pacote de entrega academica
+/entrega/

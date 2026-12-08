@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Clock3, Plus, Settings, Trash2, Users, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock3, Plus, Settings, Trash2, Users, X } from "lucide-react";
+import { validarDadosRegras } from "@/lib/regrasReserva";
 import {
   Button,
   Input,
@@ -63,6 +64,8 @@ export default function AreasComunsPage() {
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
+  const [validacao, setValidacao] = useState(null);
+  const [erroFormulario, setErroFormulario] = useState("");
 
   async function carregarAreas() {
     setCarregando(true);
@@ -139,6 +142,9 @@ export default function AreasComunsPage() {
   function atualizarCampo(event) {
     const { name, value } = event.target;
     setForm((formAtual) => ({ ...formAtual, [name]: value }));
+    setValidacao(null);
+    setErroFormulario("");
+    setMensagem("");
   }
 
   function preencherFormArea(area) {
@@ -156,6 +162,8 @@ export default function AreasComunsPage() {
   }
 
   function iniciarEdicao(area) {
+    setValidacao(null);
+    setErroFormulario("");
     setEditandoId(area.id);
     setForm(preencherFormArea(area));
     setMostrarFormulario(true);
@@ -164,12 +172,16 @@ export default function AreasComunsPage() {
   }
 
   function cancelarEdicao() {
+    setValidacao(null);
+    setErroFormulario("");
     setEditandoId(null);
     setForm(formInicial);
     setMostrarFormulario(false);
   }
 
   function abrirCadastro() {
+    setValidacao(null);
+    setErroFormulario("");
     setEditandoId(null);
     setForm(formInicial);
     setMensagem("");
@@ -177,10 +189,18 @@ export default function AreasComunsPage() {
     setMostrarFormulario(true);
   }
 
+  function conferirRegras() {
+    const resultado = validarDadosRegras(form);
+    setValidacao(resultado);
+    setErroFormulario("");
+    setMensagem("");
+    return !resultado.error;
+  }
+
   async function salvarArea(event) {
     event.preventDefault();
+    if (salvando || !conferirRegras()) return;
     setSalvando(true);
-    setMensagem("");
     setErro("");
 
     const url = editandoId ? `/api/porteiro/areas-comuns/${editandoId}` : "/api/porteiro/areas-comuns";
@@ -198,11 +218,12 @@ export default function AreasComunsPage() {
         throw new Error(data.error || "Erro ao salvar area comum");
       }
 
-      setMensagem(editandoId ? "Area comum atualizada com sucesso." : "Area comum cadastrada com sucesso.");
+      setMensagem(editandoId ? `Área comum "${data.nome}" atualizada com sucesso.` : `Área comum "${data.nome}" cadastrada com sucesso.`);
       cancelarEdicao();
       await carregarAreas();
     } catch (error) {
-      setErro(error.message);
+      setValidacao(null);
+      setErroFormulario(error.message);
     } finally {
       setSalvando(false);
     }
@@ -279,78 +300,107 @@ export default function AreasComunsPage() {
         </div>
 
         {mostrarFormulario && (
-          <form onSubmit={salvarArea} className="table-wrapper p-5">
+          <form onSubmit={salvarArea} aria-label="Cadastro de área comum" className="table-wrapper p-5">
             <div className="mb-5 flex items-center justify-between gap-3">
               <h2 className="section-title">{editandoId ? "Editar area comum" : "Nova area comum"}</h2>
               <button
                 type="button"
                 onClick={cancelarEdicao}
                 title="Fechar formulario"
+                disabled={salvando}
                 className="icon-btn"
               >
                 <X size={17} />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <Input label="Nome" name="nome" value={form.nome} onChange={atualizarCampo} required />
-              <Input label="Descricao" name="descricao" value={form.descricao} onChange={atualizarCampo} />
-            </div>
+            <fieldset disabled={salvando}>
+              <legend className="sr-only">Dados da área comum e regras de reserva</legend>
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <Input label="Nome" name="nome" value={form.nome} onChange={atualizarCampo} required />
+                <Input label="Descricao" name="descricao" value={form.descricao} onChange={atualizarCampo} />
+              </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-              <Input
-                label="Antecedencia minima para reserva (em horas)"
-                name="antecedenciaMinimaReserva"
-                type="number"
-                value={form.antecedenciaMinimaReserva}
-                onChange={atualizarCampo}
-                required
-              />
-              <Input
-                label="Antecedencia minima para cancelamento (em horas)"
-                name="antecedenciaMinCancelamento"
-                type="number"
-                value={form.antecedenciaMinCancelamento}
-                onChange={atualizarCampo}
-                required
-              />
-              <Input
-                label="Limite de reservas ativas por morador"
-                name="limiteReservasAtivas"
-                type="number"
-                value={form.limiteReservasAtivas}
-                onChange={atualizarCampo}
-                required
-              />
-            </div>
+              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+                <Input
+                  label="Antecedencia minima para reserva (em horas)"
+                  name="antecedenciaMinimaReserva"
+                  type="number"
+                  value={form.antecedenciaMinimaReserva}
+                  onChange={atualizarCampo}
+                  required
+                />
+                <Input
+                  label="Antecedencia minima para cancelamento (em horas)"
+                  name="antecedenciaMinCancelamento"
+                  type="number"
+                  value={form.antecedenciaMinCancelamento}
+                  onChange={atualizarCampo}
+                  required
+                />
+                <Input
+                  label="Limite de reservas ativas por morador"
+                  name="limiteReservasAtivas"
+                  type="number"
+                  value={form.limiteReservasAtivas}
+                  onChange={atualizarCampo}
+                  required
+                />
+              </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
-              <Input
-                label="Horario permitido - inicio"
-                name="horarioPermitidoInicio"
-                type="time"
-                value={form.horarioPermitidoInicio}
-                onChange={atualizarCampo}
-                required
-              />
-              <Input
-                label="Horario permitido - fim"
-                name="horarioPermitidoFim"
-                type="time"
-                value={form.horarioPermitidoFim}
-                onChange={atualizarCampo}
-                required
-              />
-              <Button type="submit" className="justify-center whitespace-nowrap" disabled={salvando}>
+              <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                <Input
+                  label="Horario permitido - inicio"
+                  name="horarioPermitidoInicio"
+                  type="time"
+                  value={form.horarioPermitidoInicio}
+                  onChange={atualizarCampo}
+                  required
+                />
+                <Input
+                  label="Horario permitido - fim"
+                  name="horarioPermitidoFim"
+                  type="time"
+                  value={form.horarioPermitidoFim}
+                  onChange={atualizarCampo}
+                  required
+                />
+              </div>
+            </fieldset>
+
+            <div className="mt-5 flex flex-col gap-3 border-t border-purple-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-lg text-sm text-gray-600">
+                Confira as regras antes de salvar. A conferência não cadastra nem altera a área comum.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <button type="button" onClick={conferirRegras} disabled={salvando}
+                  className="rounded-lg border border-[#7C3AED] px-4 py-2.5 text-sm font-medium text-[#5B21B6] hover:bg-[#F3E8FF] disabled:opacity-60">
+                  Conferir regras
+                </button>
+                <Button type="submit" className="justify-center whitespace-nowrap" disabled={salvando}>
                 <Plus size={16} />
                 {salvando ? "Salvando..." : editandoId ? "Salvar alteracoes" : "Cadastrar"}
-              </Button>
+                </Button>
+              </div>
             </div>
+
+            {validacao && (
+              <div role={validacao.error ? "alert" : "status"}
+                className={`mt-4 flex items-start gap-3 rounded-lg border p-4 ${validacao.error ? "border-red-200 bg-red-50 text-red-800" : "border-purple-200 bg-[#F3E8FF] text-[#5B21B6]"}`}>
+                {validacao.error ? <AlertCircle size={22} className="shrink-0" /> : <CheckCircle2 size={22} className="shrink-0" />}
+                <div>
+                  <p className="font-semibold">{validacao.error ? "Regras recusadas" : "Regras válidas"}</p>
+                  <p className="mt-1 text-sm">{validacao.error || `Limite de ${validacao.dados.limiteReservasAtivas} reserva(s) ativa(s) por morador, com horário permitido das ${form.horarioPermitidoInicio} às ${form.horarioPermitidoFim}.`}</p>
+                  <p className="mt-2 text-sm">{validacao.error ? "Corrija os valores e confira novamente. Nenhuma alteração foi salva." : salvando ? "Enviando cadastro. Aguarde a confirmação de salvamento." : "A configuração passou na validação. Para gravar os dados, clique em Cadastrar ou Salvar alterações."}</p>
+                </div>
+              </div>
+            )}
+            {erroFormulario && <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"><p className="font-semibold">Não foi possível confirmar o salvamento</p><p className="mt-1">{erroFormulario}</p></div>}
           </form>
         )}
 
-        {mensagem && <div className="rounded-[8px] border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700">{mensagem}</div>}
-        {erro && <div className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{erro}</div>}
+        {mensagem && <div role="status" className="rounded-[8px] border border-purple-200 bg-[#F3E8FF] px-4 py-3 text-sm font-medium text-[#5B21B6]">{mensagem}</div>}
+        {erro && <div role="alert" className="rounded-[8px] border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{erro}</div>}
 
         {carregando ? (
           <div className="table-wrapper p-5 text-sm text-gray-500">Carregando areas comuns...</div>

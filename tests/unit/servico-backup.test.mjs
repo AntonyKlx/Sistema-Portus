@@ -6,7 +6,7 @@ import {
   montarSnapshotReservas,
 } from "../../lib/reservaBackup.mjs";
 
-test("POST /api/reservas/backups cria snapshot com reservas e data/hora", async () => {
+test("criarBackupReservas prepara snapshot e solicita persistencia", async () => {
   const reservaData = new Date("2026-06-19T14:00:00.000Z");
   const criadoEm = new Date("2026-06-18T10:00:00.000Z");
   const chamadas = [];
@@ -35,7 +35,8 @@ test("POST /api/reservas/backups cria snapshot com reservas e data/hora", async 
     backupReserva: {
       create: async (args) => {
         chamadas.push(["backupReserva.create", args]);
-        return { id: 10, ...args.data, mensagemErro: null };
+        const registro = { id: 10, ...args.data, mensagemErro: null };
+        return Object.fromEntries(Object.keys(args.select).map(chave => [chave, registro[chave]]));
       },
     },
   };
@@ -47,12 +48,12 @@ test("POST /api/reservas/backups cria snapshot com reservas e data/hora", async 
   assert.equal(backup.solicitadoPor, "Pessoa B");
   assert.ok(backup.solicitadoEm instanceof Date);
   assert.ok(backup.concluidoEm instanceof Date);
-  assert.equal(backup.conteudo.reservas[0].areaComum.nome, "Churrasqueira");
+  assert.equal(chamadas[1][1].data.conteudo.reservas[0].areaComum.nome, "Churrasqueira");
   assert.equal(chamadas[0][0], "reserva.findMany");
   assert.equal(chamadas[1][0], "backupReserva.create");
 });
 
-test("GET /api/reservas/backups lista backups mais recentes primeiro", async () => {
+test("listarBackupsReservas solicita ordenacao do mais recente para o mais antigo", async () => {
   const prismaMock = {
     backupReserva: {
       findMany: async (args) => {

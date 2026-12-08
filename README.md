@@ -2,13 +2,20 @@
 
 Sistema de gestao operacional para condominios: controle de encomendas, moradores, unidades, reservas de areas comuns, logs e backups.
 
+## Testes sem banco de dados
+
+Com Node.js 24 instalado, execute `npm run test:demo` para ver exemplos explicados ou `npm test` para executar a suite. Esses comandos nao precisam de MySQL, `.env` ou `npm install`.
+
+O passo a passo esta em [TESTES.md](TESTES.md). As instrucoes seguintes sao para executar o sistema completo.
+
 ## Pre-requisitos
 
 Antes de rodar o projeto, instale:
 
-- Node.js 20 ou superior
+- Node.js 24 (versao usada na verificacao dos testes)
 - MySQL Server
-- Git
+
+Git so e necessario se voce optar por clonar o repositorio. Para usar o ZIP, basta extrai-lo.
 
 Para a funcionalidade de backup do banco, o comando `mysqldump` tambem precisa estar disponivel no PATH do sistema.
 
@@ -58,7 +65,9 @@ CREATE DATABASE portus_db;
 npx prisma migrate dev
 ```
 
-6. Popule o banco com dados iniciais:
+6. Popule um banco de desenvolvimento descartavel com dados iniciais:
+
+Atencao: o seed apaga registros existentes antes de inserir os exemplos. Execute somente em um banco novo ou descartavel, nunca em um banco com dados que precisam ser preservados.
 
 ```
 npx prisma db seed

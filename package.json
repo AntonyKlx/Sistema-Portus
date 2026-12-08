@@ -5,6 +5,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "test": "node --test tests/unit/*.test.mjs tests/contracts/*.test.mjs tests/integration/*.test.mjs",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:demo": "node scripts/demonstrar-testes.mjs",
+    "test:contracts": "node --test tests/contracts/*.test.mjs",
+    "test:coverage": "node scripts/cobertura.mjs",
     "test:integration": "node --test tests/integration/*.test.mjs",
     "hash-passwords": "node prisma/hash-existing-passwords.js",
     "start": "next start",

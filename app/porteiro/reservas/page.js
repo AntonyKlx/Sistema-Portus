@@ -141,7 +141,7 @@ export default function ReservasPage() {
   async function buscarMinhasReservas() {
     setCarregandoMinhas(true);
     try {
-      const res = await fetch("/api/porteiro/reservas/backups");
+      const res = await fetch("/api/porteiro/reservas?minhas=true");
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erro ao buscar suas reservas");
       setMinhasReservas(data);
@@ -180,7 +180,7 @@ export default function ReservasPage() {
     setSucesso("");
 
     try {
-      const res = await fetch(`/api/reservas/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/porteiro/reservas/${id}`, { method: "DELETE" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erro ao cancelar reserva");
       setSucesso("Reserva cancelada com sucesso.");

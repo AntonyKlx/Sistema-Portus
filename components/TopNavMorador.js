@@ -20,7 +20,7 @@ export default function TopNavMorador() {
     <header className="bg-white border-b border-gray-200 h-16 flex items-center justify-between px-4 sm:px-6 z-20 relative">
       <div className="flex items-center justify-center pt-8 pb-10">
               <Image
-                src="/logo.png"
+                src="/logo2.png"
                 alt="Portus"
                 width={150}
                 height={100}

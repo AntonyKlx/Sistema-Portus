@@ -1,3 +1,7 @@
+"use client";
+
+import { useId } from "react";
+
 export default function Input({
   label,
   type = "text",
@@ -9,10 +13,11 @@ export default function Input({
   required,
   disabled,
 }) {
+  const inputId = useId();
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label className="text-[13px] font-medium text-gray-700">
+        <label htmlFor={inputId} className="text-[13px] font-medium text-gray-700">
           {label}
         </label>
       )}
@@ -23,6 +28,7 @@ export default function Input({
           </span>
         )}
         <input
+          id={inputId}
           type={type}
           name={name}
           placeholder={placeholder}

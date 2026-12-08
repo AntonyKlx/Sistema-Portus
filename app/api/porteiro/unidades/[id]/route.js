@@ -7,7 +7,8 @@ export async function DELETE(request, { params }) {
   if (response) return response
 
   try {
-    const id = Number(params.id)
+    const parametros = await params
+    const id = Number(parametros.id)
     //validar id pra não dar cagada
     if (!Number.isInteger(id) || id <= 0) {
       return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
@@ -43,7 +44,8 @@ export async function PUT(request, { params }) {
   if (response) return response
 
   try {
-    const id = Number(params.id)
+    const parametros = await params
+    const id = Number(parametros.id)
     //validar id pra não dar cagada
     if (!Number.isInteger(id) || id <= 0) {
       return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
