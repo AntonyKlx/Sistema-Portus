@@ -88,9 +88,9 @@ test('I04: falha na consulta devolve erro controlado e impede gravacao de backup
   prisma.reserva.findMany.mock.mockImplementation(async () => { throw new Error('Falha simulada de leitura'); });
 
   const resposta = await handlers.POST();
-  assert.equal(resposta.status, 500);
+  assert.equal(resposta.status, 500); //Chama o handler de erro e devolve status 500
   assert.deepEqual(await resposta.json(), { error: 'Erro ao gerar backup de reservas' });
-  assert.equal(prisma.backupReserva.create.mock.callCount(), 0);
+  assert.equal(prisma.backupReserva.create.mock.callCount(), 0); // Confere que a função de gravar backup foi chamada 0 vezes
 
   prisma.backupReserva.findMany.mock.mockImplementation(async () => { throw new Error('Falha simulada de listagem'); });
   const lista = await handlers.GET();

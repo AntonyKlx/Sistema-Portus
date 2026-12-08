@@ -26,11 +26,13 @@ test('U01: converte regras validas para os tipos persistidos', () => {
   assert.equal(dados.horarioPermitidoFim.toISOString(), '2000-01-01T22:00:00.000Z')
 })
 
+
 test('U02: rejeita limite de reservas igual a zero', () => {
   const resultado = validarDadosRegras(regras({ limiteReservasAtivas: '0' }))
   assert.match(resultado.error, /maiores que zero/)
   assert.equal(resultado.dados, undefined)
 })
+
 
 test('U03: rejeita duracao fracionaria', () => {
   assert.match(validarDadosRegras(regras({ duracaoReserva: '1.5' })).error, /maiores que zero/)
